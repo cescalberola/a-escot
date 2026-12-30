@@ -32,9 +32,17 @@ article{box-shadow:0 3px 12px #291c4006}
 strong i{font-style:normal}
 .amount,.details,.right{font-variant-numeric:tabular-nums}
 nav .active{border-color:#8551dc;color:#6036a4}
+#invite{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto;color:#6036a4;min-height:44px}
+#invite img{width:26px;height:26px;border-radius:4px}
+.invitation{text-align:center}
+.invitation img{width:min(230px,100%,35dvh);display:block;margin:auto}
+.invitation button{width:100%;margin-top:8px}
+.invitation input{width:100%;margin-top:8px}
 </style>
 <header><strong><i>÷</i>A Escot</strong><button id="restart" hidden onclick="restart()">Comença de zero</button></header>
-<div id="warning"></div><main></main><dialog><form></form></dialog>
+<div id="warning"></div><main></main>
+<button class="plain" id="invite" onclick="invite()"><img src="./a-escot-qr.png" alt="">Compartix l’app</button>
+<dialog><form></form></dialog>
 <script>
 const $=s=>document.querySelector(s), dialog=$('dialog'), form=$('form')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -144,6 +152,32 @@ function buildSummary({total,units,balances,moves}){
  (p.net>0?'🟢 ':p.net<0?'🟠 ':'✅ ')+balance(p)]),
  '', 'Fet amb A Escot'
  ].join('\n')
+}
+function invite(){
+ const url='https://cescalberola.github.io/a-escot/'
+ modal('Compartix A Escot',`<div class="invitation">
+ <p>Els amics poden escanejar el QR amb la càmera del mòbil.</p>
+ <img src="./a-escot-qr.png" alt="Codi QR per a obrir A Escot">
+ <small>Només compartixes l’app. Els teus comptes són privats.</small>
+ ${navigator.share?'<button type="button" class="primary" id="sendApp">Envia l’enllaç</button>':''}
+ <button type="button" id="copyApp">Copia l’enllaç</button>
+ <input aria-label="Enllaç a A Escot" id="appLink" readonly hidden value="${url}">
+ <p>En iPhone, obri l’enllaç en Safari, toca «Compartir» i tria «Afegir a la pantalla d’inici».</p>
+ </div>`)
+ if(navigator.share)$('#sendApp').onclick=async()=>{
+  try{await navigator.share({title:'A Escot',text:'A Escot · Repartix les despeses amb els amics',url})}
+  catch(error){if(error.name!=='AbortError')showLink()}
+ }
+ function showLink(){
+  const input=$('#appLink')
+  input.hidden=false
+  input.focus()
+  input.select()
+ }
+ $('#copyApp').onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);$('#copyApp').textContent='Enllaç copiat ✓'}
+  catch{showLink()}
+ }
 }
 async function summary(){
  const text=buildSummary(calculate(q))
