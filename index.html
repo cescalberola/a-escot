@@ -43,8 +43,12 @@ nav .active{border-color:#8551dc;color:#6036a4}
 .invitation button{width:100%;margin-top:8px}
 .invitation input{width:100%;margin-top:8px}
 #pictures img{display:block;width:100%;border-radius:14px}
-#pictures a,#offline{display:block;text-align:center;padding:12px;color:#625477}
-#pictures a{color:#6036a4;font-weight:650}
+#offline{display:block;text-align:center;padding:12px;color:#625477}
+.image-tools{display:flex;gap:8px;margin-bottom:16px}
+.image-tools>*{flex:1;display:grid;place-items:center;text-align:center;border:0;border-radius:14px;min-height:50px;padding:10px 5px;font:650 clamp(14px,3.8vw,16px)/1.25 system-ui;text-decoration:none;text-wrap:balance;background:#eae2ff;color:#372054}
+.image-tools .primary{background:#ff907f;color:#281539}
+.page-download{display:block;text-align:center;padding:14px;margin-top:8px;border-radius:14px;background:#eae2ff;color:#372054;font-weight:650}
+#pictures img+img{margin-top:16px}
 #offline:empty{display:none}
 </style>
 <header><strong><i>÷</i>A Escot</strong><button id="restart" hidden onclick="restart()">Comença de zero</button></header>
@@ -274,20 +278,46 @@ async function imageSummary(result){
   const files=await summaryFiles(result)
   if(!panel.isConnected)return
   const shareable=navigator.share&&navigator.canShare?.({files})
-  panel.innerHTML=shareable?'<button type="button" class="primary wide">Compartix la imatge</button>':''
-  if(shareable)panel.querySelector('button').onclick=async()=>{
-   try{await navigator.share({files})}catch(e){
-    if(e.name!=='AbortError')panel.querySelector('button').textContent='Torna a provar o guarda el PNG'
-   }
+  const plural=files.length>1
+  const label=plural?'les imatges':'la imatge'
+  const urls=files.map(file=>URL.createObjectURL(file))
+  pictureUrls.push(...urls)
+  panel.innerHTML='<div class="image-tools"></div><small role="alert"></small>'
+  const tools=panel.querySelector('.image-tools')
+  function download(i,title){
+   const link=document.createElement('a')
+   link.href=urls[i];link.download=files[i].name;link.textContent=title
+   return link
   }
-  files.forEach((file,i)=>{
-   const url=URL.createObjectURL(file)
-   pictureUrls.push(url)
-   const img=new Image(),link=document.createElement('a')
+  if(shareable){
+   const share=document.createElement('button')
+   share.className='primary'
+   share.textContent='Compartix '+label
+   share.onclick=async()=>{
+    panel.querySelector('small').textContent=''
+    try{await navigator.share({files})}catch(e){
+     if(e.name!=='AbortError')panel.querySelector('small').textContent='No s’ha pogut compartir. Pots guardar el resum i enviar-lo després.'
+    }
+   }
+   tools.append(share)
+  }
+  if(plural){
+   const save=document.createElement('button')
+   save.textContent='Guarda '+label
+   save.onclick=()=>{
+    modal('Guarda les imatges','<small>Tria cada pàgina per a guardar-la en PNG.</small>')
+    files.forEach((file,i)=>{
+     const link=download(i,'Pàgina '+(i+1)+' de '+files.length)
+     link.className='page-download'
+     form.append(link)
+    })
+   }
+   tools.append(save)
+  }else tools.append(download(0,'Guarda la imatge'))
+  urls.forEach((url,i)=>{
+   const img=new Image()
    img.src=url;img.alt=i===0?buildSummary(result):'Resum de despeses · '+(i+1)
-   link.href=url;link.download=file.name
-   link.textContent='Guarda la imatge'+(files.length>1?' '+(i+1):'')+' (PNG)'
-   panel.append(img,link)
+   panel.append(img)
   })
  }catch{
   panel.innerHTML=`<p>No s’ha pogut generar la imatge.</p><pre class="preview">${esc(buildSummary(result))}</pre>`
