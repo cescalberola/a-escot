@@ -42,11 +42,15 @@ nav .active{border-color:#8551dc;color:#6036a4}
 .invitation img{width:min(230px,100%,35dvh);display:block;margin:auto}
 .invitation button{width:100%;margin-top:8px}
 .invitation input{width:100%;margin-top:8px}
+#pictures img{display:block;width:100%;border-radius:14px}
+#pictures a,#offline{display:block;text-align:center;padding:12px;color:#625477}
+#pictures a{color:#6036a4;font-weight:650}
+#offline:empty{display:none}
 </style>
 <header><strong><i>÷</i>A Escot</strong><button id="restart" hidden onclick="restart()">Comença de zero</button></header>
 <div id="warning"></div><main></main>
 <button class="plain" id="invite" onclick="invite()"><img src="./a-escot-qr.png" alt="">Compartix l’app</button>
-<dialog><form></form></dialog>
+<small id="offline" role="status"></small><dialog><form></form></dialog>
 <script id="appCode">
 const $=s=>document.querySelector(s), dialog=$('dialog'), form=$('form')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -110,7 +114,7 @@ function render(){
  <section class="hero">${art}<small>Despesa total</small><div class="amount">${euro(total)}</div><div class="row"><span>${count} ${count===1?'persona':'persones'}</span><span><b>${total%units?'≈ ':''}${euro(Math.round(total/(units||1)))}</b> per persona</span></div></section>
  <nav>${['Participants','Resum'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="tab=${i};render()">${t}</button>`).join('')}</nav>
  ${!count||tab===0?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button>${cards}`:
- `<button class="wide primary" onclick="summary()">Compartix el resum</button><article><pre class="preview">${esc(buildSummary(result))}</pre></article>`}`
+ `<div class="actions"><button onclick="summary()">Compartix text</button><button onclick="imageSummary()">Crea imatge</button></div><article><pre class="preview">${esc(buildSummary(result))}</pre></article>`}`
 }
 function modal(title,body,save,remove){
  form.innerHTML=`<div class="row modal-head"><h2>${title}</h2><button class="modal-close" type="button" aria-label="Tanca" onclick="dialog.close()"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>${body}${save?'<button class="primary">Guarda</button>':''}${remove?'<button type="button" class="plain danger" id="del">Elimina</button>':''}`
@@ -183,6 +187,109 @@ function invite(){
   catch{showLink()}
  }
 }
+async function summaryFiles({total,units,balances,moves}){
+ const ink='#291c40', violet='#6036a4', muted='#625477', coral='#ff907f'
+ const canvas=document.createElement('canvas')
+ canvas.width=900
+ const c=canvas.getContext('2d')
+ const font=(size,weight=600)=>{c.font=weight+' '+size+'px system-ui, sans-serif'}
+ function text(value,x,y,size,color=ink,weight=600,align='left',width=790){
+  font(size,weight);c.fillStyle=color;c.textAlign=align;c.fillText(value,x,y,width)
+ }
+ function box(x,y,w,h,r,color){
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+ }
+ function lines(value,width,size){
+  font(size,700)
+  const rows=['']
+  for(const char of value){
+   const last=rows.length-1
+   if(c.measureText(rows[last]+char).width>width)rows.push(char)
+   else rows[last]+=char
+  }
+  return rows
+ }
+ const pages=[[]]
+ let used=0
+ function add(title,h,draw){
+  let page=pages.at(-1)
+  if(used+h+80>3600){page=[];pages.push(page);used=0}
+  if(page.at(-1)?.title!==title){
+   page.push({title,h:80,draw:y=>text(title,48,y+53,35,ink,800)})
+   used+=80
+  }
+  page.push({title,h,draw});used+=h
+ }
+ const pay='Qui paga a qui?'
+ if(!moves.length)add(pay,90,y=>text('Tot quadrat! Ningú deu res.',48,y+48,30,violet))
+ for(const m of moves){
+  const names=lines(m.from+' → '+m.to,530,30),h=46+names.length*40
+  add(pay,h,y=>{
+   box(40,y,820,h-10,22,'#eae2ff')
+   names.forEach((s,i)=>text(s,65,y+48+i*40,30,ink,700))
+   text(euro(m.amount),834,y+h/2+6,32,violet,800,'right',215)
+  })
+ }
+ for(const p of balances){
+  const names=lines(p.name,440,32),h=145+names.length*41
+  add('Detall del repartiment',h,y=>{
+   box(40,y,820,h-14,24,'#ffffff')
+   names.forEach((s,i)=>text(s,66,y+48+i*41,32,ink,700))
+   text(balance(p),834,y+47,27,p.net<0?'#ab354d':violet,750,'right',310)
+   text('Aportació',66,y+h-77,25,muted)
+   text('Part del total · '+shareOf(p,units),834,y+h-77,25,muted,600,'right')
+   text(euro(p.paid),66,y+h-39,32,ink,700,'left',350)
+   text(euro(p.due),834,y+h-39,32,ink,700,'right',350)
+  })
+ }
+ const files=[]
+ for(const [index,page] of pages.entries()){
+  canvas.height=358+page.reduce((s,row)=>s+row.h,0)
+  c.fillStyle='#f8f6fc';c.fillRect(0,0,900,canvas.height)
+  box(0,-40,900,318,44,ink)
+  box(48,38,56,56,28,coral);text('÷',76,80,43,ink,800,'center')
+  text('A Escot',120,81,42,'white',800)
+  text(units+(units===1?' persona':' persones'),850,78,30,'#e1d6ff',600,'right')
+  text('Despesa total',48,156,27,'#e1d6ff')
+  text('Per persona',850,156,27,'#e1d6ff',600,'right')
+  text(euro(total),48,228,64,'white',800,'left',440)
+  text((total%units?'≈ ':'')+euro(Math.round(total/units)),850,226,48,coral,750,'right',340)
+  let y=282
+  for(const row of page){row.draw(y);y+=row.h}
+  text('A Escot  ·  Resum de despeses',48,y+42,24,muted)
+  if(pages.length>1)text((index+1)+' / '+pages.length,850,y+42,24,muted,600,'right')
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+  if(!blob)throw Error('PNG')
+  files.push(new File([blob],'a-escot-'+(index+1)+'.png',{type:'image/png'}))
+ }
+ canvas.width=canvas.height=1
+ return files
+}
+async function imageSummary(){
+ modal('Resum en imatge','<div id="pictures">Preparant el resum…</div>')
+ const panel=$('#pictures'),urls=[]
+ dialog.addEventListener('close',()=>urls.forEach(url=>URL.revokeObjectURL(url)),{once:true})
+ try{
+  const files=await summaryFiles(calculate(q))
+  if(!dialog.open||!panel.isConnected)return
+  const shareable=navigator.share&&navigator.canShare?.({files})
+  panel.innerHTML=shareable?'<button type="button" class="primary wide">Compartix la imatge</button>':''
+  if(shareable)panel.querySelector('button').onclick=async()=>{
+   try{await navigator.share({files})}catch(e){
+    if(e.name!=='AbortError')panel.querySelector('button').textContent='Torna a provar o guarda el PNG'
+   }
+  }
+  files.forEach((file,i)=>{
+   const url=URL.createObjectURL(file)
+   urls.push(url)
+   const img=new Image(),link=document.createElement('a')
+   img.src=url;img.alt='Resum de despeses · '+(i+1)
+   link.href=url;link.download=file.name
+   link.textContent='Guarda la imatge'+(files.length>1?' '+(i+1):'')+' (PNG)'
+   panel.append(img,link)
+  })
+ }catch{panel.textContent='No s’ha pogut generar la imatge. Pots compartir el resum com a text.'}
+}
 async function summary(){
  const text=buildSummary(calculate(q))
  if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
@@ -239,6 +346,21 @@ function watchUpdates(){
  window.addEventListener('online',check)
  setInterval(check,5*60*1000)
 }
-if(location.protocol==='https:'||location.protocol==='http:')watchUpdates()
+if(location.protocol==='https:'||location.protocol==='http:'){
+ watchUpdates()
+ async function enableOffline(){
+  try{
+   await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+   await navigator.serviceWorker.ready
+   $('#offline').textContent='✓ Disponible sense connexió'
+  }catch{
+   $('#offline').textContent='No s’ha pogut preparar el mode sense connexió.'
+  }
+ }
+ if('serviceWorker' in navigator){
+  enableOffline()
+  window.addEventListener('online',enableOffline)
+ }
+}
 render()
 </script></html>
