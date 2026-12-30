@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#faf8ef"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>A Escot</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:620px;background:#faf8ef;color:#143e37;font:16px system-ui;padding:20px 17px 60px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #dadfd6;background:white;padding:13px;border-radius:14px;min-width:0}button,select{cursor:pointer}button{font-weight:650}button:active{transform:scale(.97)}header,.row,nav,.actions{display:flex;align-items:center;gap:11px}header,.row{justify-content:space-between}header{margin-bottom:26px}strong{font-size:23px;letter-spacing:-1px}strong i{display:inline-block;background:#ffd36c;border-radius:50%;width:32px;text-align:center;transform:rotate(-12deg);margin-right:7px}header button,.plain{background:none;border:none;padding:7px;font-size:14px}h1{font-size:26px;margin:0 0 15px;letter-spacing:-.8px}#event{font-size:25px;font-weight:750;background:transparent;border:none;padding:0 0 0 1px;max-width:80%}.hero{background:#10564b;color:white;border-radius:25px;padding:22px;position:relative;overflow:hidden;margin:16px 0}.hero svg{position:absolute;right:2%;top:7px;width:36%;max-width:145px}.amount{font-size:clamp(29px,9vw,44px);font-weight:760;letter-spacing:-1.6px;margin:3px 0 22px;position:relative;width:65%;overflow-wrap:anywhere}.hero small{color:#d1ede0}.hero .row{border-top:1px solid #ffffff40;padding-top:15px;position:relative;font-size:14px}.hero b{color:#ffdc87}small{display:block;color:#63756f;font-size:13px;line-height:1.55}.actions button{flex:1;padding:15px 3px;border:none;background:#dcece4;font-size:15px}.actions button:last-child,.primary{background:#ffcf61;border:none;color:#243b31}nav{margin:21px 0 16px;border-bottom:1px solid #daddd2;gap:0}nav button{flex:1;background:none;border:none;border-radius:0;font-size:14px;padding:13px 0;color:#697a72}nav .active{color:#10564b;border-bottom:3px solid}article{padding:16px;background:#fffefa;border:1px solid #e8e7dd;border-radius:18px;margin:10px 0}article button{padding:0;background:none;border:none;text-align:left;width:100%}.avatar{display:grid;place-items:center;background:#ffdea3;width:41px;height:41px;border-radius:50%;flex:none;font-weight:bold}.grow{flex:1;overflow-wrap:anywhere}.right{text-align:right;font-size:14px}.positive{color:#137354}.negative{color:#ac482b}.empty{text-align:center;padding:27px 17px}.empty p,p{font-size:15px;line-height:1.5;color:#566c63}dialog{border:none;border-radius:24px;width:min(92%,420px);color:inherit;padding:23px}dialog::backdrop{background:#052e2877}label{display:block;font-size:14px;font-weight:600;margin:15px 0}label>*{display:block;width:100%;margin-top:7px;font-size:16px;font-weight:400}h2{font-size:21px;margin:0}form>button,#share{width:100%;margin-top:10px}.danger{color:#ab412e}#mode{font-size:14px;padding:9px}textarea{width:100%;height:230px}#warning{color:#a33}
+</style>
+<header><strong><i>÷</i>A Escot</strong><button onclick="meeting()">＋ Nova quedada</button></header>
+<div id="warning"></div><main></main><dialog><form></form></dialog>
+<script>
+const $=s=>document.querySelector(s), dialog=$('dialog'), form=$('form')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const euro=n=>(n/100).toLocaleString('ca-ES',{style:'currency',currency:'EUR'})
+const fresh=name=>({name,people:[],expenses:[],groups:false})
+let data={list:[fresh('La meua quedada')],current:0},tab=0
+try{data=JSON.parse(localStorage.conters1||'null')||data}catch{}
+let q=data.list[data.current]
+function calculate(q){
+ let total=q.expenses.reduce((s,e)=>s+e.cost,0),units=q.people.reduce((s,p)=>s+(q.groups?1:p.size),0),used=0
+ let balances=q.people.map(p=>{
+ let w=q.groups?1:p.size, due=Math.round(total*(used+w)/units)-Math.round(total*used/units);used+=w
+ let paid=q.expenses.filter(e=>e.id===p.id).reduce((s,e)=>s+e.cost,0)
+ return {...p,due,paid,net:paid-due}})
+ let moves=[],copy=balances.map(p=>({...p}))
+ while(copy.length){copy.sort((a,b)=>a.net-b.net);let a=copy[0],b=copy.at(-1);if(!b.net)break
+ let amount=Math.min(-a.net,b.net);moves.push({from:a.name,to:b.name,amount});a.net+=amount;b.net-=amount}
+ return {total,units,balances,moves}
+}
+const art=`<svg viewBox="0 0 150 130" aria-hidden="true"><circle cx="80" cy="68" r="52" fill="#287264"/><g stroke="#ffdc87" stroke-width="3" stroke-linecap="round"><path d="M17 49h12m-6-6v12m102-27h10m-5-5v10M38 14l4 6"/></g><g stroke="#103e37" stroke-width="2.7" stroke-linejoin="round"><g transform="rotate(24 100 48)"><rect x="88" y="5" width="25" height="87" rx="13" fill="#ffb355"/><path d="M88 22l13 6m-13 9 13 6m-13 9 13 6"/></g><path fill="#9ad692" d="M63 74Q23 50 38 36Q48 31 53 42Q43 10 60 17Q76 22 70 52Q85 24 88 43L74 74Z"/><circle cx="57" cy="61" r="17" fill="#ff8767"/><path fill="#ffda86" d="M33 59l12 5 10-6 11 6 11-6 12 6 12-6 12 6 10-5-10 57H43Z"/><path d="M60 77c0 26 34 26 34 0" fill="none" stroke-width="4" stroke-linecap="round"/></g></svg>`
+function render(){
+ data.current=data.list.indexOf(q)
+ try{localStorage.conters1=JSON.stringify(data)}catch{$('#warning').textContent='No es poden guardar els canvis en este navegador.'}
+ let {total,units,balances,moves}=calculate(q),count=q.people.reduce((s,p)=>s+p.size,0)
+ let content=!count?`<article class="empty"><b>Qui ve a la quedada?</b><p>Afegix totes les persones i parelles, també les que no han comprat res.</p><button style="text-align:center;text-decoration:underline" onclick="demo()">Prova un exemple</button></article>`:tab===0?`
+ <div class="row"><small>Repartiment</small><select id="mode" onchange="q.groups=this.selectedIndex===1;render()"><option>Per persona</option><option ${q.groups?'selected':''}>Per grup</option></select></div>
+ <p>${q.groups?'Cada persona sola i cada parella paguen una part.':'Una parella paga dues parts i una persona sola en paga una.'}</p>
+ ${balances.map((p,i)=>`<article><button class="row" onclick="person(${i})"><span class="avatar" style="background:${['#ffe1a5','#cde9df','#ffd3bf','#e3daf8'][i%4]}">${esc(p.name[0].toUpperCase())}</span><span class="grow">${esc(p.name)}<small>${p.size===2?'Parella':'Individual'} · Ha posat ${euro(p.paid)}</small></span><span class="right ${p.net>0?'positive':'negative'}">${p.net?(p.net>0?'Rep ':'Paga ')+euro(Math.abs(p.net)):'Quadrat'}<small>Li toca ${euro(p.due)}</small></span></button></article>`).join('')}`:
+ tab===1?q.expenses.map((e,i)=>`<article><button class="row" onclick="expense(${i})"><span class="grow">${esc(e.title)}<small>${esc(q.people.find(p=>p.id===e.id).name)}</small></span>${euro(e.cost)} ›</button></article>`).join('')||'<article>Encara no hi ha compres.</article>':
+ (moves.map(m=>`<article class="row"><span class="grow">${esc(m.from)} → ${esc(m.to)}</span><b>${euro(m.amount)}</b></article>`).join('')||'<article>Tot quadrat. Ningú deu res.</article>')+'<button id="share" onclick="summary()">Compartix el resum</button>'
+ $('main').innerHTML=`<div class="row"><select aria-label="Quedada" id="event" onchange="q=data.list[this.selectedIndex];tab=0;render()">${data.list.map(x=>`<option ${x===q?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="plain" onclick="meeting(true)">Edita</button></div>
+ <section class="hero">${art}<small>Total de compres</small><div class="amount">${euro(total)}</div><div class="row"><span>${count} ${count===1?'persona':'persones'}</span><span><b>${total%units?'≈ ':''}${euro(Math.round(total/(units||1)))}</b> per ${q.groups?'grup':'persona'}</span></div></section>
+ <div class="actions"><button onclick="person()">＋ Participants</button><button onclick="expense()">＋ Compra</button></div>
+ <nav>${['Participants','Compres','Qui paga a qui'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="tab=${i};render()">${t}</button>`).join('')}</nav>${content}`
+}
+function modal(title,body,save,remove){
+ form.innerHTML=`<div class="row"><h2>${title}</h2><button class="plain" type="button" aria-label="Tanca" onclick="dialog.close()">✕</button></div>${body}${save?'<button class="primary">Guarda</button>':''}${remove?'<button type="button" class="plain danger" id="del">Elimina</button>':''}`
+ form.onsubmit=e=>{e.preventDefault();if(save&&save(new FormData(form))!==false){dialog.close();render()}}
+ if(remove)$('#del').onclick=()=>{if(confirm('Vols eliminar este registre?')&&remove()!==false){dialog.close();render()}}
+ dialog.showModal()
+}
+const field=(label,value='')=>`<label>${label}<input required pattern=".*\\S.*" maxlength="45" name="title" value="${esc(value)}"></label>`
+function meeting(edit=false){
+ modal(edit?'Edita la quedada':'Nova quedada',field('Nom de la quedada',edit?q.name:''),f=>{
+ let name=f.get('title').trim();if(edit)q.name=name;else{q=fresh(name);data.list.push(q);tab=0}
+ },edit?()=>{data.list.splice(data.current,1);if(!data.list.length)data.list.push(fresh('La meua quedada'));q=data.list[0];tab=0}:null)
+}
+function person(i){
+ let p=q.people[i]
+ modal(p?'Edita participant':'Afegix participants',field('Nom o noms',p?.name)+`<label>Tipus<select name="size"><option value="1">Una persona</option><option value="2" ${p?.size===2?'selected':''}>Una parella</option></select></label>`,f=>{
+ let name=f.get('title').trim();if(q.people.some(x=>x!==p&&x.name.toLowerCase()===name.toLowerCase())){alert('Este nom ja està en ús.');return false}
+ let item={name,size:+f.get('size'),id:p?.id??Date.now()};if(p)Object.assign(p,item);else q.people.push(item);tab=0
+ },p?()=>{if(q.expenses.some(e=>e.id===p.id)){alert('Canvia o elimina primer les seues compres.');return false}q.people.splice(i,1)}:null)
+}
+function expense(i){
+ if(!q.people.length)return person()
+ let e=q.expenses[i]
+ modal(e?'Edita la compra':'Nova compra',`<label>Qui ha pagat?<select name="id">${q.people.map(p=>`<option value="${p.id}" ${p.id===e?.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>Import (€)<input required inputmode="decimal" pattern="[0-9]{1,7}([.,][0-9]{1,2})?" name="cost" placeholder="0,00" value="${e?e.cost/100:''}"></label><label>Concepte (opcional)<input maxlength="55" name="title" placeholder="Pa, beguda…" value="${esc(e?.title||'')}"></label>`,f=>{
+ let cost=Math.round(Number(f.get('cost').replace(',','.'))*100);if(!cost){alert('Introduïx un import positiu.');return false}
+ let item={cost,id:+f.get('id'),title:f.get('title').trim()||'Compra'};if(e)Object.assign(e,item);else q.expenses.push(item);tab=1
+ },e?()=>q.expenses.splice(i,1):null)
+}
+async function summary(){
+ let {total,balances,moves}=calculate(q)
+ let text=[q.name+' · '+euro(total),...balances.map(p=>p.name+' · Ha posat '+euro(p.paid)+' · Li toca '+euro(p.due)),'',...moves.map(m=>m.from+' → '+m.to+' · '+euro(m.amount))].join('\n')
+ if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+ modal('Copia el resum','<textarea readonly>'+esc(text)+'</textarea>');$('textarea').select()
+}
+function demo(){
+ q=fresh('Dinar de diumenge · Exemple');data.list.push(q)
+ q.people=[{id:1,name:'Pau i Anna',size:2},{id:2,name:'Marta',size:1},{id:3,name:'Joan',size:1}]
+ q.expenses=[{id:1,cost:4800,title:'Menjar'},{id:2,cost:1200,title:'Beguda'}];tab=0;render()
+}
+render()
+</script></html>
