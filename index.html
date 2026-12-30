@@ -57,6 +57,11 @@ nav .active{border-color:#8551dc;color:#6036a4}
 .brand-loader::after{inset:0;border:4px solid #e1d6ff;border-top-color:#6036a4;border-right-color:#ff907f;animation:rotate-ring .9s linear infinite}
 @keyframes rotate-ring{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.brand-loader::after{animation:none}}
+.occasion{width:100%;display:flex;align-items:center;text-align:left;gap:12px;background:#eee9f6;border:0;padding:10px 14px;min-height:48px}
+.occasion b{flex:1;overflow-wrap:anywhere}
+.occasion small{color:#6036a4;white-space:nowrap}
+.occasion svg{flex:none;color:#6036a4}
+input[type=date]{max-width:100%;min-height:48px;appearance:none}
 </style>
 <header><strong><i>÷</i>A Escot</strong><button id="restart" hidden onclick="restart()">Comença de zero</button></header>
 <div id="warning"></div><main></main>
@@ -66,15 +71,20 @@ nav .active{border-color:#8551dc;color:#6036a4}
 const $=s=>document.querySelector(s), dialog=$('dialog'), form=$('form')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const euro=n=>(n/100).toLocaleString('ca-ES',{style:'currency',currency:'EUR'})
-const fresh=()=>({people:[],expenses:[]})
+function today(){
+ const d=new Date()
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+const displayDate=date=>date.split('-').reverse().join('/')
+const fresh=()=>({people:[],expenses:[],title:'',date:''})
 let q=fresh(),tab=0
 try{
  const saved=JSON.parse(localStorage.getItem('aEscot')??localStorage.getItem('conters1')??'null')
  const active=saved?.list?saved.list[saved.current]:saved
- if(active)q={people:active.people,expenses:active.expenses}
+ if(active)q={people:active.people,expenses:active.expenses,title:active.title||'',date:active.date||''}
 }catch{}
 function restart(){
- if(!confirm('Vols esborrar tots els participants i les aportacions? No es podrà desfer.'))return
+ if(!confirm('Vols esborrar el títol, la data, els participants i les aportacions? No es podrà desfer.'))return
  q=fresh()
  tab=0
  render()
@@ -108,10 +118,18 @@ function shareOf(p,units){
 function balance(p){
  return p.net===0?'Tot quadrat':(p.net>0?'Ha de rebre ':'Ha de pagar ')+euro(Math.abs(p.net))
 }
+function editOccasion(){
+ modal('Dades de la quedada',`<label>Títol (opcional)<input name="occasion" maxlength="48" placeholder="Dinar de diumenge" value="${esc(q.title)}"></label>
+ <label>Data<input name="date" type="date" required min="0001-01-01" max="9999-12-31" value="${esc(q.date||today())}"></label>
+ <small>El títol i la data apareixeran en el resum que compartisques.</small>`,f=>{
+  q.title=f.get('occasion').trim()
+  q.date=f.get('date')
+ })
+}
 const pictureUrls=[]
 function render(){
  pictureUrls.splice(0).forEach(url=>URL.revokeObjectURL(url))
- $('#restart').hidden=!q.people.length
+ $('#restart').hidden=!q.people.length&&!q.date&&!q.title
  try{localStorage.setItem('aEscot',JSON.stringify(q))}catch{$('#warning').textContent='No es poden guardar els canvis en este navegador.'}
  const result=calculate(q)
  const {total,units,balances}=result
@@ -124,6 +142,7 @@ function render(){
  <span class="details"><span><small>Aportació</small>${euro(p.paid)}</span><span><small>Part del total · ${shareOf(p,units)}</small>${euro(p.due)}</span></span>
  </button></article>`).join('')
  $('main').innerHTML=`
+ <button class="occasion" onclick="editOccasion()"><b>${esc(q.title||'Títol de la quedada')}</b><small>${q.date?displayDate(q.date):'Afegix data'}</small><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-label="Edita"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/></svg></button>
  <section class="hero" ${tab===1&&count?"hidden":""}>${art}<small>Despesa total</small><div class="amount">${euro(total)}</div><div class="row"><span>${count} ${count===1?'persona':'persones'}</span><span><b>${total%units?'≈ ':''}${euro(Math.round(total/(units||1)))}</b> per persona</span></div></section>
  <nav>${['Participants','Resum'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="tab=${i};render()">${t}</button>`).join('')}</nav>
  ${!count||tab===0?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button>${cards}`:
@@ -153,6 +172,7 @@ function person(i){
  if(q.people.some(x=>x!==p&&x.name.toLowerCase()===name.toLowerCase())){alert('Este nom ja està en ús.');return false}
  const item={name,size:Number(f.get('size'))+1,id:p?.id??Date.now()}
  const entries=f.getAll('cost').map((v,j)=>({id:item.id,title:previous[j]?.title||'Aportació',cost:Math.round(Number(v.replace(',','.'))*100)}))
+ if(!q.people.length&&!q.date)q.date=today()
  if(p)Object.assign(p,item);else q.people.push(item)
  q.expenses=q.expenses.filter(e=>e.id!==item.id).concat(entries.filter(e=>e.cost>0))
  tab=0
@@ -161,7 +181,7 @@ function person(i){
 function buildSummary({total,units,balances,moves}){
  const count=balances.reduce((n,p)=>n+p.size,0)
  return [
- '🧾 Resum de despeses',
+ '🧾 '+(q.title||'Resum de despeses')+(q.date?' · '+displayDate(q.date):''),
  'Total: '+euro(total)+' · '+count+(count===1?' persona':' persones'),
  'Repartiment a parts iguals per persona',
  '', '💸 Qui paga a qui?',
@@ -223,11 +243,23 @@ async function summaryFiles({total,units,balances,moves}){
   }
   return rows
  }
+ const date=q.date
+ const headings=[]
+ if(q.title){
+  font(42,700)
+  for(const word of q.title.split(/\s+/)){
+   const last=headings.length-1
+   const joined=headings[last]+' '+word
+   if(last>=0&&c.measureText(joined).width<=800)headings[last]=joined
+   else headings.push(...lines(word,800,42))
+  }
+ }
+ const extra=headings.length*54
  const pages=[[]]
  let used=0
  function add(title,h,draw){
   let page=pages.at(-1)
-  if(used+h+80>3600){page=[];pages.push(page);used=0}
+  if(used+h+80+extra>3600){page=[];pages.push(page);used=0}
   if(page.at(-1)?.title!==title){
    page.push({title,h:80,draw:y=>text(title,48,y+53,35,ink,800)})
    used+=80
@@ -258,23 +290,24 @@ async function summaryFiles({total,units,balances,moves}){
  }
  const files=[]
  for(const [index,page] of pages.entries()){
-  canvas.height=358+page.reduce((s,row)=>s+row.h,0)
+  canvas.height=358+extra+page.reduce((s,row)=>s+row.h,0)
   c.fillStyle='#f8f6fc';c.fillRect(0,0,900,canvas.height)
-  box(0,-40,900,318,44,ink)
+  box(0,-40,900,318+extra,44,ink)
   box(48,38,56,56,28,coral);text('÷',76,80,43,ink,800,'center')
   text('A Escot',120,81,42,'white',800)
-  text(units+(units===1?' persona':' persones'),850,78,30,'#e1d6ff',600,'right')
-  text('Despesa total',48,156,27,'#e1d6ff')
-  text('Per persona',850,156,27,'#e1d6ff',600,'right')
-  text(euro(total),48,228,64,'white',800,'left',440)
-  text((total%units?'≈ ':'')+euro(Math.round(total/units)),850,226,48,coral,750,'right',340)
-  let y=282
+  text((date?displayDate(date)+'   ·   ':'')+units+(units===1?' persona':' persones'),850,78,30,'#e1d6ff',600,'right')
+  headings.forEach((line,i)=>text(line,48,154+i*54,42,'white',700,'left',800))
+  text('Despesa total',48,156+extra,27,'#e1d6ff')
+  text('Per persona',850,156+extra,27,'#e1d6ff',600,'right')
+  text(euro(total),48,228+extra,64,'white',800,'left',440)
+  text((total%units?'≈ ':'')+euro(Math.round(total/units)),850,226+extra,48,coral,750,'right',340)
+  let y=282+extra
   for(const row of page){row.draw(y);y+=row.h}
   text('A Escot  ·  Resum de despeses',48,y+42,24,muted)
   if(pages.length>1)text((index+1)+' / '+pages.length,850,y+42,24,muted,600,'right')
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
   if(!blob)throw Error('PNG')
-  files.push(new File([blob],'a-escot-'+(index+1)+'.png',{type:'image/png'}))
+  files.push(new File([blob],'a-escot-'+(date?date+'-':'')+(index+1)+'.png',{type:'image/png'}))
  }
  canvas.width=canvas.height=1
  return files

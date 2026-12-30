@@ -15,6 +15,8 @@ L’aplicació està en valencià, funciona sense registre i es pot utilitzar se
 |:---:|:---:|:---:|
 | <img src="docs/captures/nova-parella.png" width="260" alt="Formulari amb Pau i Anna com a parella i una aportació de 48 €"> | <img src="docs/captures/participants.png" width="260" alt="Quatre persones, 60 € de despesa i 15 € per persona"> | <img src="docs/captures/resum.png" width="260" alt="Pestanya Resum amb la imatge generada automàticament i els botons per a compartir-la o guardar-la"> |
 
+Toca **Títol de la quedada** per a posar-li un nom i triar la data. Si comences pels participants, l’app guarda la data del dia en afegir el primer. Pots editar-la en qualsevol moment, també des de **Resum**. El títol és opcional. Cada pàgina del PNG inclou les dades de la quedada.
+
 1. En **Participants**, toca **Afegix persona o parella**. Escriu el nom i l’import que ha avançat. Inclou també qui ha aportat **0 €**.
 2. Si algú ha comprat en més d’un lloc, toca **Una altra aportació**. També pots tocar la seua fitxa més tard per a corregir o afegir imports.
 3. Toca **Resum**. Mentre es genera la imatge, voràs la icona d’A Escot amb un anell de càrrega. Quan estiga preparada, apareixerà automàticament amb els imports i qui paga a qui.
@@ -22,7 +24,7 @@ L’aplicació està en valencià, funciona sense registre i es pot utilitzar se
    - **iPhone i iPad** · Toca **Compartix o guarda la imatge** i tria **Guarda la imatge** al menú d’iOS per a desar-la en Fotos. També pots enviar-la a una altra app. Si el navegador no permet compartir fitxers, mantín premuda la imatge per a vore les opcions disponibles.
    - **Ordinador i altres dispositius** · Toca **Guarda la imatge** per a descarregar el PNG o **Compartix la imatge** per a enviar-lo des d’un navegador compatible. Si hi ha diverses pàgines, **Guarda les imatges** et permet triar quines vols descarregar.
 
-4. Quan hàgeu quadrat els comptes, guarda el resum si el vols conservar. **Comença de zero** esborra els participants i les aportacions després de demanar-te confirmació.
+4. Quan hàgeu quadrat els comptes, guarda el resum si el vols conservar. **Comença de zero** esborra el títol, la data, els participants i les aportacions després de demanar-te confirmació.
 
 > **Compartix l’app** envia l’enllaç o mostra el QR perquè altres persones puguen obrir A Escot. Per a enviar els imports de la quedada, utilitza la pestanya **Resum**.
 
@@ -33,7 +35,7 @@ L’aplicació està en valencià, funciona sense registre i es pot utilitzar se
 
 </details>
 
-## Exemple d’un dinar
+## Exemple del dinar de diumenge del 14 de juny de 2026
 
 Pau i Anna han avançat 48 € de menjar, Marta ha pagat 12 € de beguda i Joan no ha comprat res. Són **60 € entre quatre persones**, a 15 € per cap. La parella apareix en una sola fitxa i compta com dues persones.
 
