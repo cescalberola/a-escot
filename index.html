@@ -287,6 +287,8 @@ async function imageSummary(result){
   if(!panel.isConnected)return
   const files=await summaryFiles(result)
   if(!panel.isConnected)return
+  const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+   (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
   const shareable=navigator.share&&navigator.canShare?.({files})
   const plural=files.length>1
   const label=plural?'les imatges':'la imatge'
@@ -305,6 +307,28 @@ async function imageSummary(result){
    const link=document.createElement('a')
    link.href=urls[i];link.download=files[i].name;link.textContent=title
    return link
+  }
+  if(appleMobile){
+   const hint=panel.querySelector('small')
+   hint.style.cssText='display:block;text-align:center;margin:0 0 14px'
+   const fallback='Mantín premuda cada imatge i tria l’opció de guardar-la en Fotos.'
+   if(shareable){
+    const action=document.createElement('button')
+    action.type='button'
+    action.className='primary'
+    action.textContent='Compartix o guarda '+label
+    hint.textContent='Per a guardar en Fotos, tria «Guarda '+label+'» al menú.'
+    action.onclick=async()=>{
+     try{await navigator.share({files})}
+     catch(error){if(error.name!=='AbortError')hint.textContent=fallback}
+    }
+    tools.append(action)
+   }else{
+    tools.hidden=true
+    hint.textContent=fallback
+   }
+   panel.append(...images)
+   return
   }
   if(shareable){
    const share=document.createElement('button')

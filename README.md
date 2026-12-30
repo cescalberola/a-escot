@@ -17,10 +17,21 @@ L’aplicació està en valencià, funciona sense registre i es pot utilitzar se
 
 1. En **Participants**, toca **Afegix persona o parella**. Escriu el nom i l’import que ha avançat. Inclou també qui ha aportat **0 €**.
 2. Si algú ha comprat en més d’un lloc, toca **Una altra aportació**. També pots tocar la seua fitxa més tard per a corregir o afegir imports.
-3. Toca **Resum**. Mentre es genera la imatge, voràs la icona d’A Escot amb un anell de càrrega. Quan estiga preparada, apareixerà automàticament amb els imports i qui paga a qui. Damunt del resum tens **Compartix la imatge** per a enviar-la des d’un dispositiu compatible i **Guarda la imatge** per a descarregar-la en PNG. Si el resum ocupa diverses pàgines, toca **Guarda les imatges** i tria les que vols conservar.
+3. Toca **Resum**. Mentre es genera la imatge, voràs la icona d’A Escot amb un anell de càrrega. Quan estiga preparada, apareixerà automàticament amb els imports i qui paga a qui.
+
+   - **iPhone i iPad** · Toca **Compartix o guarda la imatge** i tria **Guarda la imatge** al menú d’iOS per a desar-la en Fotos. També pots enviar-la a una altra app. Si el navegador no permet compartir fitxers, mantín premuda la imatge per a vore les opcions disponibles.
+   - **Ordinador i altres dispositius** · Toca **Guarda la imatge** per a descarregar el PNG o **Compartix la imatge** per a enviar-lo des d’un navegador compatible. Si hi ha diverses pàgines, **Guarda les imatges** et permet triar quines vols descarregar.
+
 4. Quan hàgeu quadrat els comptes, guarda el resum si el vols conservar. **Comença de zero** esborra els participants i les aportacions després de demanar-te confirmació.
 
 > **Compartix l’app** envia l’enllaç o mostra el QR perquè altres persones puguen obrir A Escot. Per a enviar els imports de la quedada, utilitza la pestanya **Resum**.
+
+<details>
+<summary>Vore el botó per a iPhone i iPad (vista simulada)</summary>
+
+<img src="docs/captures/resum-ios.png" width="270" alt="Resum amb un únic botó per a compartir o guardar la imatge en iOS">
+
+</details>
 
 ## Exemple d’un dinar
 
