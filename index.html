@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png?v=2">
 <link rel="icon" href="./favicon.ico?v=2" sizes="32x32">
 <link rel="manifest" href="./manifest.webmanifest?v=2">
-<style>
+<style id="appStyle">
 *{box-sizing:border-box}body{margin:auto;max-width:620px;background:#f8f6fc;color:#291c40;font:16px system-ui;padding:20px 17px 60px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #ddd6ec;background:white;padding:13px;border-radius:14px;min-width:0}button,select{cursor:pointer}button{font-weight:650}button:active{transform:scale(.97)}header,.row,nav,.actions{display:flex;align-items:center;gap:11px}header,.row{justify-content:space-between}header{margin-bottom:26px}strong{font-size:23px;letter-spacing:-1px}strong i{display:inline-block;background:#ff907f;border-radius:50%;width:32px;text-align:center;transform:rotate(-12deg);margin-right:7px}header button,.plain{background:none;border:none;padding:7px;font-size:14px}h1{font-size:26px;margin:0 0 15px;letter-spacing:-.8px}.hero{background:#372054;color:white;border-radius:25px;padding:22px;position:relative;overflow:hidden;margin:16px 0}.hero svg{position:absolute;right:2%;top:7px;width:36%;max-width:145px}.amount{font-size:clamp(29px,9vw,44px);font-weight:760;letter-spacing:-1.6px;margin:3px 0 22px;position:relative;width:65%;overflow-wrap:anywhere}.hero small{color:#e6d9ff}.hero .row{border-top:1px solid #ffffff40;padding-top:15px;position:relative;font-size:14px}.hero b{color:#d6bfff}small{display:block;color:#70647f;font-size:13px;line-height:1.55}.actions button{flex:1;padding:15px 3px;border:none;background:#eae2ff;font-size:15px}.actions button:last-child,.primary{background:#ff907f;border:none;color:#281539}nav{margin:21px 0 16px;border-bottom:1px solid #e3dfee;gap:0}nav button{flex:1;background:none;border:none;border-radius:0;font-size:14px;padding:13px 0;color:#70647f}nav .active{color:#372054;border-bottom:3px solid}article{padding:16px;background:#ffffff;border:1px solid #eae5f1;border-radius:18px;margin:10px 0}article button{padding:0;background:none;border:none;text-align:left;width:100%}.avatar{display:grid;place-items:center;background:#e1d6ff;width:41px;height:41px;border-radius:50%;flex:none;font-weight:bold}.grow{flex:1;overflow-wrap:anywhere}.right{text-align:right;font-size:14px}.positive{color:#5840ae}.negative{color:#b6374b}p{font-size:15px;line-height:1.5;color:#60566f}dialog{border:none;border-radius:24px;width:min(92%,420px);color:inherit;padding:23px}dialog::backdrop{background:#22133888}label{display:block;font-size:14px;font-weight:600;margin:15px 0}label>*{display:block;width:100%;margin-top:7px;font-size:16px;font-weight:400}h2{font-size:21px;margin:0}form>button,#share{width:100%;margin-top:10px}.danger{color:#a12f50}#mode{font-size:14px;padding:9px}textarea{width:100%;height:230px}#warning{color:#a33}
 
 .switch{display:flex;padding:4px;background:#eee9f6;border-radius:16px;margin:9px 0}
@@ -47,7 +47,7 @@ nav .active{border-color:#8551dc;color:#6036a4}
 <div id="warning"></div><main></main>
 <button class="plain" id="invite" onclick="invite()"><img src="./a-escot-qr.png" alt="">Compartix l’app</button>
 <dialog><form></form></dialog>
-<script>
+<script id="appCode">
 const $=s=>document.querySelector(s), dialog=$('dialog'), form=$('form')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const euro=n=>(n/100).toLocaleString('ca-ES',{style:'currency',currency:'EUR'})
@@ -190,5 +190,55 @@ async function summary(){
  $('textarea').select()
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('#copy').textContent='Copiat ✓'}catch{$('textarea').select();$('#copy').textContent='Copia el text seleccionat'}}
 }
+// Compare the static app before render() adds any participant data.
+function appSource(doc){
+ const code=doc.getElementById('appCode')
+ const style=doc.getElementById('appStyle')
+ const header=doc.querySelector('header')
+ const inviteButton=doc.getElementById('invite')
+ if(!code||!style||!header||!inviteButton)return null
+ return [style.textContent,header.outerHTML,inviteButton.outerHTML,code.textContent].join('\n')
+}
+function watchUpdates(){
+ const running=appSource(document)
+ let checking=false, pending=null, navigating=false
+ function applyUpdate(){
+  if(!pending||navigating||dialog.open||document.hidden||!navigator.onLine)return
+  try{
+   // Don't discard edits if the browser couldn't persist them.
+   if(localStorage.getItem('aEscot')!==JSON.stringify(q))return
+   const now=Date.now()
+   if(now-Number(sessionStorage.getItem('escotReload'))<30000)return
+   sessionStorage.setItem('escotReload',String(now))
+   navigating=true
+   location.replace(pending)
+  }catch{navigating=false}
+ }
+ async function check(){
+  if(checking||navigating||document.hidden||!navigator.onLine)return
+  checking=true
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),12000)
+  try{
+   const url=new URL('./',location.href)
+   url.searchParams.set('update',Date.now())
+   const response=await fetch(url,{cache:'no-store',signal:controller.signal,redirect:'error'})
+   if(!response.ok)return
+   const html=await response.text()
+   if(!html.trimEnd().endsWith('</html>'))return
+   const latest=appSource(new DOMParser().parseFromString(html,'text/html'))
+   pending=latest&&latest!==running?url.href:null
+   applyUpdate()
+  }catch{
+   // A failed check must never interrupt the calculator.
+  }finally{clearTimeout(timer);checking=false}
+ }
+ dialog.addEventListener('close',applyUpdate)
+ document.addEventListener('visibilitychange',check)
+ window.addEventListener('pageshow',check)
+ window.addEventListener('online',check)
+ setInterval(check,5*60*1000)
+}
+if(location.protocol==='https:'||location.protocol==='http:')watchUpdates()
 render()
 </script></html>
