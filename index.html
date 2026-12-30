@@ -97,7 +97,7 @@ function render(){
  $('main').innerHTML=`
  <section class="hero">${art}<small>Despesa total</small><div class="amount">${euro(total)}</div><div class="row"><span>${count} ${count===1?'persona':'persones'}</span><span><b>${total%units?'≈ ':''}${euro(Math.round(total/(units||1)))}</b> per persona</span></div></section>
  <nav>${['Participants','Resum'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="tab=${i};render()">${t}</button>`).join('')}</nav>
- ${!count?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button><article class="empty"><b>Qui ve a la quedada?</b><p>Inclou també qui no ha pagat res. Pots deixar l’aportació a zero.</p><button style="text-align:center;text-decoration:underline" onclick="demo()">Prova un exemple</button></article>`:tab===0?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button>${cards}`:
+ ${!count?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button><article class="empty"><b>Qui ve a la quedada?</b><p>Inclou també qui no ha pagat res. Pots deixar l’aportació a zero.</p></article>`:tab===0?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button>${cards}`:
  `<button class="wide primary" onclick="summary()">Compartix el resum</button><article><pre class="preview">${esc(buildSummary(result))}</pre></article>`}`
 }
 function modal(title,body,save,remove){
@@ -151,11 +151,6 @@ async function summary(){
  modal('Copia el resum','<textarea readonly>'+esc(text)+'</textarea><button type="button" class="primary" id="copy">Copia</button>')
  $('textarea').select()
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('#copy').textContent='Copiat ✓'}catch{$('textarea').select();$('#copy').textContent='Copia el text seleccionat'}}
-}
-function demo(){
- q=fresh()
- q.people=[{id:1,name:'Pau i Anna',size:2},{id:2,name:'Marta',size:1},{id:3,name:'Joan',size:1}]
- q.expenses=[{id:1,cost:4800,title:'Menjar'},{id:2,cost:1200,title:'Beguda'}];tab=0;render()
 }
 render()
 </script></html>
