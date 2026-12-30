@@ -13,11 +13,11 @@ L’aplicació està en valencià, funciona sense registre i es pot utilitzar se
 
 | 1. Afegix una parella | 2. Revisa els comptes | 3. Compartix el resum |
 |:---:|:---:|:---:|
-| <img src="docs/captures/nova-parella.png" width="260" alt="Formulari amb Pau i Anna com a parella i una aportació de 48 €"> | <img src="docs/captures/participants.png" width="260" alt="Quatre persones, 60 € de despesa i 15 € per persona"> | <img src="docs/captures/resum.png" width="260" alt="Vista prèvia del resum amb opcions per a compartir o guardar el PNG"> |
+| <img src="docs/captures/nova-parella.png" width="260" alt="Formulari amb Pau i Anna com a parella i una aportació de 48 €"> | <img src="docs/captures/participants.png" width="260" alt="Quatre persones, 60 € de despesa i 15 € per persona"> | <img src="docs/captures/resum.png" width="260" alt="Pestanya Resum amb la imatge generada automàticament i els botons per a compartir-la o guardar-la"> |
 
 1. En **Participants**, toca **Afegix persona o parella**. Escriu el nom i l’import que ha avançat. Inclou també qui ha aportat **0 €**.
 2. Si algú ha comprat en més d’un lloc, toca **Una altra aportació**. També pots tocar la seua fitxa més tard per a corregir o afegir imports.
-3. En **Resum**, consulta qui ha de pagar a qui. Tria **Compartix text** o **Crea imatge**. Pots guardar el PNG i, si el dispositiu ho permet, enviar-lo directament.
+3. Toca **Resum** i voràs directament la imatge amb els imports i qui paga a qui. Toca **Compartix la imatge** per a enviar-la des d’un dispositiu compatible o **Guarda la imatge (PNG)** per a conservar-la. Si el grup és gran, el resum es dividix en diverses imatges.
 4. Quan hàgeu quadrat els comptes, guarda el resum si el vols conservar. **Comença de zero** esborra els participants i les aportacions després de demanar-te confirmació.
 
 > **Compartix l’app** envia l’enllaç o mostra el QR perquè altres persones puguen obrir A Escot. Per a enviar els imports de la quedada, utilitza la pestanya **Resum**.
@@ -62,7 +62,7 @@ Amb connexió, A Escot comprova si hi ha canvis en obrir-la, en tornar al primer
 
 A Escot guarda **una sola quedada** en el `localStorage` del navegador. Els noms i els imports es processen al dispositiu. No hi ha cap servidor de comptes ni sincronització entre mòbils. Obrir l’enllaç en un altre dispositiu no transferix la quedada.
 
-Si esborres les dades del lloc, pots perdre els comptes i la còpia sense connexió. El text i el PNG servixen per a consultar el resultat, però no es poden reimportar.
+Si esborres les dades del lloc, pots perdre els comptes i la còpia sense connexió. El PNG permet consultar el resultat, però no es pot reimportar.
 
 ## Desenvolupament local
 

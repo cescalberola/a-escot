@@ -97,7 +97,9 @@ function shareOf(p,units){
 function balance(p){
  return p.net===0?'Tot quadrat':(p.net>0?'Ha de rebre ':'Ha de pagar ')+euro(Math.abs(p.net))
 }
+const pictureUrls=[]
 function render(){
+ pictureUrls.splice(0).forEach(url=>URL.revokeObjectURL(url))
  $('#restart').hidden=!q.people.length
  try{localStorage.setItem('aEscot',JSON.stringify(q))}catch{$('#warning').textContent='No es poden guardar els canvis en este navegador.'}
  const result=calculate(q)
@@ -111,10 +113,11 @@ function render(){
  <span class="details"><span><small>Aportació</small>${euro(p.paid)}</span><span><small>Part del total · ${shareOf(p,units)}</small>${euro(p.due)}</span></span>
  </button></article>`).join('')
  $('main').innerHTML=`
- <section class="hero">${art}<small>Despesa total</small><div class="amount">${euro(total)}</div><div class="row"><span>${count} ${count===1?'persona':'persones'}</span><span><b>${total%units?'≈ ':''}${euro(Math.round(total/(units||1)))}</b> per persona</span></div></section>
+ <section class="hero" ${tab===1&&count?"hidden":""}>${art}<small>Despesa total</small><div class="amount">${euro(total)}</div><div class="row"><span>${count} ${count===1?'persona':'persones'}</span><span><b>${total%units?'≈ ':''}${euro(Math.round(total/(units||1)))}</b> per persona</span></div></section>
  <nav>${['Participants','Resum'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="tab=${i};render()">${t}</button>`).join('')}</nav>
  ${!count||tab===0?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button>${cards}`:
- `<div class="actions"><button onclick="summary()">Compartix text</button><button onclick="imageSummary()">Crea imatge</button></div><article><pre class="preview">${esc(buildSummary(result))}</pre></article>`}`
+ `<div id="pictures" role="status">Preparant el resum…</div>`}`
+ if(tab===1&&count)imageSummary(result)
 }
 function modal(title,body,save,remove){
  form.innerHTML=`<div class="row modal-head"><h2>${title}</h2><button class="modal-close" type="button" aria-label="Tanca" onclick="dialog.close()"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>${body}${save?'<button class="primary">Guarda</button>':''}${remove?'<button type="button" class="plain danger" id="del">Elimina</button>':''}`
@@ -265,13 +268,11 @@ async function summaryFiles({total,units,balances,moves}){
  canvas.width=canvas.height=1
  return files
 }
-async function imageSummary(){
- modal('Resum en imatge','<div id="pictures">Preparant el resum…</div>')
- const panel=$('#pictures'),urls=[]
- dialog.addEventListener('close',()=>urls.forEach(url=>URL.revokeObjectURL(url)),{once:true})
+async function imageSummary(result){
+ const panel=$('#pictures')
  try{
-  const files=await summaryFiles(calculate(q))
-  if(!dialog.open||!panel.isConnected)return
+  const files=await summaryFiles(result)
+  if(!panel.isConnected)return
   const shareable=navigator.share&&navigator.canShare?.({files})
   panel.innerHTML=shareable?'<button type="button" class="primary wide">Compartix la imatge</button>':''
   if(shareable)panel.querySelector('button').onclick=async()=>{
@@ -281,21 +282,16 @@ async function imageSummary(){
   }
   files.forEach((file,i)=>{
    const url=URL.createObjectURL(file)
-   urls.push(url)
+   pictureUrls.push(url)
    const img=new Image(),link=document.createElement('a')
-   img.src=url;img.alt='Resum de despeses · '+(i+1)
+   img.src=url;img.alt=i===0?buildSummary(result):'Resum de despeses · '+(i+1)
    link.href=url;link.download=file.name
    link.textContent='Guarda la imatge'+(files.length>1?' '+(i+1):'')+' (PNG)'
    panel.append(img,link)
   })
- }catch{panel.textContent='No s’ha pogut generar la imatge. Pots compartir el resum com a text.'}
-}
-async function summary(){
- const text=buildSummary(calculate(q))
- if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
- modal('Copia el resum','<textarea readonly>'+esc(text)+'</textarea><button type="button" class="primary" id="copy">Copia</button>')
- $('textarea').select()
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('#copy').textContent='Copiat ✓'}catch{$('textarea').select();$('#copy').textContent='Copia el text seleccionat'}}
+ }catch{
+  panel.innerHTML=`<p>No s’ha pogut generar la imatge.</p><pre class="preview">${esc(buildSummary(result))}</pre>`
+ }
 }
 // Compare the static app before render() adds any participant data.
 function appSource(doc){
