@@ -11,9 +11,9 @@ L’aplicació està en valencià, funciona sense registre i es pot utilitzar se
 
 ## De la compra al repartiment
 
-| 1. Afegix una parella | 2. Revisa els comptes | 3. Compartix el resum |
+| 1. Afegix una parella | 2. Revisa els comptes | 3. Compartix el resum en iPhone |
 |:---:|:---:|:---:|
-| <img src="docs/captures/nova-parella.png" width="260" alt="Formulari amb Pau i Anna com a parella i una aportació de 48 €"> | <img src="docs/captures/participants.png" width="260" alt="Quatre persones, 60 € de despesa i 15 € per persona"> | <img src="docs/captures/resum.png" width="260" alt="Pestanya Resum amb la imatge generada automàticament i els botons per a compartir-la o guardar-la"> |
+| <img src="docs/captures/nova-parella.png" width="260" alt="Formulari amb Pau i Anna com a parella i una aportació de 48 €"> | <img src="docs/captures/participants.png" width="260" alt="Quatre persones, 60 € de despesa i 15 € per persona"> | <img src="docs/captures/resum-ios.png" width="260" alt="Vista simulada d’iPhone amb el botó Compartix o guarda la imatge i el resum del Dinar de diumenge del 14/06/2026"> |
 
 Toca **Títol de la quedada** per a posar-li un nom i triar la data. Si comences pels participants, l’app guarda la data del dia en afegir el primer. Pots editar-la en qualsevol moment, també des de **Resum**. El títol és opcional. Cada pàgina del PNG inclou les dades de la quedada.
 
@@ -29,9 +29,9 @@ Toca **Títol de la quedada** per a posar-li un nom i triar la data. Si comences
 > **Compartix l’app** envia l’enllaç o mostra el QR perquè altres persones puguen obrir A Escot. Per a enviar els imports de la quedada, utilitza la pestanya **Resum**.
 
 <details>
-<summary>Vore el botó per a iPhone i iPad (vista simulada)</summary>
+<summary>Vore el resum en navegadors amb botons separats per a compartir i guardar</summary>
 
-<img src="docs/captures/resum-ios.png" width="270" alt="Resum amb un únic botó per a compartir o guardar la imatge en iOS">
+<img src="docs/captures/resum.png" width="270" alt="Resum amb els botons Compartix la imatge i Guarda la imatge">
 
 </details>
 
