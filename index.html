@@ -50,6 +50,13 @@ nav .active{border-color:#8551dc;color:#6036a4}
 .page-download{display:block;text-align:center;padding:14px;margin-top:8px;border-radius:14px;background:#eae2ff;color:#372054;font-weight:650}
 #pictures img+img{margin-top:16px}
 #offline:empty{display:none}
+.preparing{display:grid;justify-items:center;gap:18px;padding:clamp(48px,12vh,110px) 0;color:#533080;font-weight:650}
+.brand-loader{position:relative;width:80px;height:80px}
+.brand-loader::before,.brand-loader::after{content:"";position:absolute;border-radius:50%}
+.brand-loader::before{inset:13px;background:url("./icon-192.png?v=2") center/cover}
+.brand-loader::after{inset:0;border:4px solid #e1d6ff;border-top-color:#6036a4;border-right-color:#ff907f;animation:rotate-ring .9s linear infinite}
+@keyframes rotate-ring{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.brand-loader::after{animation:none}}
 </style>
 <header><strong><i>÷</i>A Escot</strong><button id="restart" hidden onclick="restart()">Comença de zero</button></header>
 <div id="warning"></div><main></main>
@@ -120,7 +127,7 @@ function render(){
  <section class="hero" ${tab===1&&count?"hidden":""}>${art}<small>Despesa total</small><div class="amount">${euro(total)}</div><div class="row"><span>${count} ${count===1?'persona':'persones'}</span><span><b>${total%units?'≈ ':''}${euro(Math.round(total/(units||1)))}</b> per persona</span></div></section>
  <nav>${['Participants','Resum'].map((t,i)=>`<button class="${i===tab?'active':''}" onclick="tab=${i};render()">${t}</button>`).join('')}</nav>
  ${!count||tab===0?`<button class="wide primary" onclick="person()">＋ Afegix persona o parella</button>${cards}`:
- `<div id="pictures" role="status">Preparant el resum…</div>`}`
+ `<div id="pictures" role="status"><div class="preparing"><span class="brand-loader" aria-hidden="true"></span>Preparant el resum…</div></div>`}`
  if(tab===1&&count)imageSummary(result)
 }
 function modal(title,body,save,remove){
@@ -275,6 +282,9 @@ async function summaryFiles({total,units,balances,moves}){
 async function imageSummary(result){
  const panel=$('#pictures')
  try{
+  // Let the browser paint the loader before drawing the canvas.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  if(!panel.isConnected)return
   const files=await summaryFiles(result)
   if(!panel.isConnected)return
   const shareable=navigator.share&&navigator.canShare?.({files})
@@ -282,6 +292,13 @@ async function imageSummary(result){
   const label=plural?'les imatges':'la imatge'
   const urls=files.map(file=>URL.createObjectURL(file))
   pictureUrls.push(...urls)
+  const images=urls.map((url,i)=>{
+   const img=new Image()
+   img.src=url;img.alt=i===0?buildSummary(result):'Resum de despeses · '+(i+1)
+   return img
+  })
+  await images[0].decode()
+  if(!panel.isConnected)return
   panel.innerHTML='<div class="image-tools"></div><small role="alert"></small>'
   const tools=panel.querySelector('.image-tools')
   function download(i,title){
@@ -314,11 +331,7 @@ async function imageSummary(result){
    }
    tools.append(save)
   }else tools.append(download(0,'Guarda la imatge'))
-  urls.forEach((url,i)=>{
-   const img=new Image()
-   img.src=url;img.alt=i===0?buildSummary(result):'Resum de despeses · '+(i+1)
-   panel.append(img)
-  })
+  panel.append(...images)
  }catch{
   panel.innerHTML=`<p>No s’ha pogut generar la imatge.</p><pre class="preview">${esc(buildSummary(result))}</pre>`
  }
