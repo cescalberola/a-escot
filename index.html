@@ -25,7 +25,11 @@
 .preview{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 system-ui;margin:0}
 form input{width:100%}
 form small{font-weight:400}
-dialog{max-height:90dvh}
+dialog{max-height:90dvh;padding-top:0}
+.modal-head{position:sticky;top:0;z-index:2;background:white;padding:12px 0 8px}
+.modal-close{flex:0 0 48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#eee9f6;color:#372054;touch-action:manipulation;margin-right:-8px}
+.modal-close:active{background:#e1d6ff}
+.modal-close:focus-visible{outline:3px solid #8551dc;outline-offset:2px}
 .hero{background:linear-gradient(112deg,#29173f,#533080);box-shadow:0 6px 16px #30155814}
 article{box-shadow:0 3px 12px #291c4006}
 .primary{font-weight:720}
@@ -109,7 +113,7 @@ function render(){
  `<button class="wide primary" onclick="summary()">Compartix el resum</button><article><pre class="preview">${esc(buildSummary(result))}</pre></article>`}`
 }
 function modal(title,body,save,remove){
- form.innerHTML=`<div class="row"><h2>${title}</h2><button class="plain" type="button" aria-label="Tanca" onclick="dialog.close()">✕</button></div>${body}${save?'<button class="primary">Guarda</button>':''}${remove?'<button type="button" class="plain danger" id="del">Elimina</button>':''}`
+ form.innerHTML=`<div class="row modal-head"><h2>${title}</h2><button class="modal-close" type="button" aria-label="Tanca" onclick="dialog.close()"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>${body}${save?'<button class="primary">Guarda</button>':''}${remove?'<button type="button" class="plain danger" id="del">Elimina</button>':''}`
  form.onsubmit=e=>{e.preventDefault();if(save&&save(new FormData(form))!==false){dialog.close();render()}}
  if(remove)$('#del').onclick=()=>{if(confirm('Vols eliminar este registre i les aportacions associades?')&&remove()!==false){dialog.close();render()}}
  dialog.showModal()
